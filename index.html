@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d22">
+<meta name="description"
+content="A special interactive Happy New Year 2027 greeting.">
+<title>Happy New Year 2027 | A Special Surprise</title>
+<style>
+:root {
+color-scheme: dark;
+--gold: #ffd77a;
+--white: #ffffff;
+--muted: #d4dcef;
+--background: #080d22;
+}
+{
+box-sizing: border-box;
+}
+body {
+margin: 0;
+min-height: 100vh;
+min-height: 100dvh;
+background: var(--background);
+color: var(--white);
+font-family: Arial, Helvetica, sans-serif;
+overflow-x: hidden;
+}
+canvas {
+position: fixed;
+inset: 0;
+width: 100%;
+height: 100%;
+pointer-events: none;
+z-index: 1;
+}
+.page {
+position: relative;
+z-index: 2;
+display: flex;
+justify-content: center;
+align-items: center;
+min-height: 100vh;
+min-height: 100dvh;
+padding: 30px 18px;
+text-align: center;
+background:
+radial-gradient(
+ellipse at 50% 25%,
+rgba(42, 61, 116, 0.6),
+transparent 65%
+);
+}
+.content {
+width: 100%;
+max-width: 650px;
+}
+.tag {
+color: var(--gold);
+font-size: 12px;
+letter-spacing: 3px;
+text-transform: uppercase;
+margin-bottom: 25px;
+}
+h1 {
+margin: 15px 0;
+font-size: clamp(35px, 8vw, 70px);
+line-height: 1.15;
+color: var(--gold);
+text-shadow: 0 0 30px rgba(255, 215, 122, 0.35);
+}
+h2 {
+color: var(--gold);
+font-size: clamp(25px, 6vw, 42px);
+}
+p {
+font-size: clamp(15px, 3.5vw, 19px);
+line-height: 1.8;
+color: var(--muted);
+}
+.gift {
+font-size: 85px;
+animation: float 2.5s ease-in-out infinite;
+}
+.year {
+font-size: clamp(85px, 22vw, 155px);
+font-weight: 900;
+line-height: 1.1;
+letter-spacing: -5px;
+background: linear-gradient(
+180deg,
+#fff8d8,
+#ffd77a,
+#c58b37
+);
+background-clip: text;
+-webkit-background-clip: text;
+color: transparent;
+filter: drop-shadow(0 0 25px rgba(255, 210, 90, 0.3));
+}
+button {
+border: 1px solid #ffe3a0;
+border-radius: 40px;
+padding: 15px 30px;
+background: linear-gradient(135deg, #ffe5a0, #d49a42);
+color: #242039;
+font-size: 16px;
+font-weight: bold;
+cursor: pointer;
+margin: 12px 6px;
+transition: transform 0.2s, box-shadow 0.2s;
+}
+button:hover {
+transform: translateY(-3px);
+box-shadow: 0 0 25px rgba(255, 215, 122, 0.5);
+}
+button:focus-visible {
+outline: 3px solid white;
+outline-offset: 4px;
+}
+.secondary {
+background: rgba(255, 255, 255, 0.1);
+color: white;
+border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.countdown-number {
+font-size: clamp(110px, 30vw, 220px);
+font-weight: 900;
+color: var(--gold);
+text-shadow: 0 0 60px rgba(255, 215, 122, 0.7);
+animation: pulse 0.8s ease-in-out infinite alternate;
+}
+.message {
+margin: 25px auto;
+max-width: 520px;
+padding: 25px;
+border-radius: 22px;
+background: rgba(255, 255, 255, 0.06);
+border: 1px solid rgba(255, 215, 122, 0.25);
+backdrop-filter: blur(8px);
+}
+.signature {
+margin-top: 25px;
+color: var(--gold);
+font-size: 17px;
+line-height: 1.8;
+}
+.signature strong {
+font-size: 22px;
+}
+.emoji-row {
+font-size: 32px;
+margin: 18px 0;
+}
+.footer {
+margin-top: 35px;
+font-size: 12px;
+color: #aab6d5;
+}
+[hidden] {
+display: none !important;
+}
+@keyframes float {
+0%, 100% { transform: translateY(0); }
+50% { transform: translateY(-12px); }
+}
+@keyframes pulse {
+from { transform: scale(0.9); opacity: 0.8; }
+to { transform: scale(1.05); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+, ::before, ::after {
+animation-duration: 0.01ms !important;
+transition-duration: 0.01ms !important;
+}
+}
+</style>
+</head>
+<body>
+<canvas id="fireworks" aria-hidden="true"></canvas>
+<main class="page">
+<div class="content">
+<!-- Opening screen -->
+<section id="intro">
+<div class="tag">✨ A Special Message For You ✨</div>
+<div class="gift" aria-hidden="true">🎁</div>
+<h2>A Little Surprise Awaits...</h2>
+<p>
+Someone is sending you warm wishes
+for a beautiful new beginning.
+</p>
+<button id="openButton" type="button">
+✨ Open Your Surprise
+</button>
+<p class="footer">
+Made with ❤️ especially for you
+</p>
+</section>
+<!-- Countdown screen -->
+<section id="countdown" hidden>
+<div class="tag">Get Ready To Celebrate</div>
+<p>Your surprise begins in...</p>
+<div
+id="countdownNumber"
+class="countdown-number"
+aria-live="off">
+5
+</div>
+</section>
+<!-- Celebration screen -->
+<section id="celebration" hidden>
+<div class="tag">✨ A New Beginning ✨</div>
+<div class="emoji-row" aria-hidden="true">
+🎆 🎉 🥂 🎇
+</div>
+<h1>Happy New Year!</h1>
+<div class="year">2027</div>
+<div class="message">
+<p>
+May this New Year bring you and your family
+endless happiness, good health, peace,
+love and success.
+</p>
+<p>
+May every day of 2027 be filled with
+beautiful memories, exciting opportunities
+and wonderful moments.
+</p>
+<div class="signature">
+With warm wishes,<br>
+<strong>Ramesh Adhikari ❤️</strong>
+</div>
+</div>
+<button id="replayButton" type="button">
+🎆 Celebrate Again
+</button>
+<button id="soundButton"
+class="secondary"
+type="button"
+aria-pressed="true">
+🔊 Sound On
+</button>
+<p class="footer">
+Wishing you a wonderful 2027 ✨
+</p>
+</section>
+</div>
+</main>
+<script>
+"use strict";
+// =====================================
+// 1. WEBSITE ELEMENTS
+// =====================================
+const intro = document.getElementById("intro");
+const countdown = document.getElementById("countdown");
+const celebration = document.getElementById("celebration");
+const openButton = document.getElementById("openButton");
+const replayButton = document.getElementById("replayButton");
+const soundButton = document.getElementById("soundButton");
+const countdownNumber =
+document.getElementById("countdownNumber");
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+const reducedMotion = window.matchMedia(
+"(prefers-reduced-motion: reduce)"
+);
+let particles = [];
+let celebrating = false;
+let soundEnabled = true;
+let audioContext = null;
+let animationId = null;
+let fireworksTimer = null;
+let countdownTimer = null;
+// =====================================
+// 2. RESIZE CANVAS
+// =====================================
+function resizeCanvas() {
+const ratio = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width = Math.round(window.innerWidth * ratio);
+canvas.height = Math.round(window.innerHeight * ratio);
+ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+// =====================================
+// 3. FIREWORK PARTICLES
+// =====================================
+const colors = [
+"#ffd700",
+"#ff6b9b",
+"#6be8ff",
+"#a58bff",
+"#ffffff",
+"#75ffb5",
+"#ff9f43"
+];
+class Particle {
+constructor(x, y, color) {
+this.x = x;
+this.y = y;
+this.color = color;
+const angle = Math.random() * Math.PI * 2;
+const speed = Math.random() * 5 + 1.5;
+this.vx = Math.cos(angle) * speed;
+this.vy = Math.sin(angle) * speed;
+this.life = 1;
+this.decay = Math.random() * 0.012 + 0.012;
+this.radius = Math.random() * 2.5 + 1;
+}
+update() {
+this.x += this.vx;
+this.y += this.vy;
+this.vy += 0.045;
+this.vx = 0.985;
+this.vy = 0.985;
+this.life -= this.decay;
+}
+draw() {
+ctx.globalAlpha = Math.max(0, this.life);
+ctx.fillStyle = this.color;
+ctx.beginPath();
+ctx.arc(
+this.x,
+this.y,
+this.radius,
+0,
+Math.PI * 2
+);
+ctx.fill();
+ctx.globalAlpha = 1;
+}
+}
+function createFirework(x, y) {
+const color =
+colors[Math.floor(Math.random() * colors.length)];
+const amount = reducedMotion.matches ? 12 : 65;
+for (let i = 0; i < amount; i++) {
+particles.push(new Particle(x, y, color));
+}
+// Keep particle count bounded for mobile performance.
+if (particles.length > 900) {
+particles = particles.slice(-900);
+}
+}
+function randomFirework() {
+const width = window.innerWidth;
+const height = window.innerHeight;
+const x = width * (0.15 + Math.random() * 0.7);
+const y = height * (0.1 + Math.random() * 0.5);
+createFirework(x, y);
+playCelebrationSound();
+}
+function animateFireworks() {
+ctx.clearRect(
+0,
+0,
+window.innerWidth,
+window.innerHeight
+);
+particles = particles.filter(p => p.life > 0);
+for (const particle of particles) {
+particle.update();
+particle.draw();
+}
+if (celebrating && !reducedMotion.matches) {
+animationId = requestAnimationFrame(animateFireworks);
+} else {
+animationId = null;
+}
+}
+function startFireworks() {
+celebrating = true;
+if (fireworksTimer) {
+clearInterval(fireworksTimer);
+}
+if (animationId !== null) {
+cancelAnimationFrame(animationId);
+}
+for (let i = 0; i < 5; i++) {
+randomFirework();
+}
+if (!reducedMotion.matches) {
+animateFireworks();
+fireworksTimer = setInterval(() => {
+if (celebrating && !document.hidden) {
+randomFirework();
+}
+}, 650);
+} else {
+animateFireworks();
+}
+}
+function stopFireworks() {
+celebrating = false;
+clearInterval(fireworksTimer);
+fireworksTimer = null;
+if (animationId !== null) {
+cancelAnimationFrame(animationId);
+animationId = null;
+}
+particles = [];
+ctx.clearRect(
+0,
+0,
+window.innerWidth,
+window.innerHeight
+);
+}
+// =====================================
+// 4. CELEBRATION SOUND
+// =====================================
+function initializeAudio() {
+if (!soundEnabled) return;
+try {
+const AudioContextClass =
+window.AudioContext || window.webkitAudioContext;
+if (!AudioContextClass) return;
+if (!audioContext) {
+audioContext = new AudioContextClass();
+}
+if (audioContext.state === "suspended") {
+audioContext.resume().catch(() => {});
+}
+} catch (error) {
+console.warn("Audio is unavailable:", error);
+}
+}
+function playTone(frequency, duration, delay = 0) {
+if (!soundEnabled || !audioContext) return;
+if (audioContext.state !== "running") return;
+const oscillator = audioContext.createOscillator();
+const gain = audioContext.createGain();
+const start = audioContext.currentTime + delay;
+oscillator.type = "sine";
+oscillator.frequency.setValueAtTime(
+frequency,
+start
+);
+gain.gain.setValueAtTime(0.0001, start);
+gain.gain.exponentialRampToValueAtTime(
+0.035,
+start + 0.02
+);
+gain.gain.exponentialRampToValueAtTime(
+0.0001,
+start + duration
+);
+oscillator.connect(gain);
+gain.connect(audioContext.destination);
+oscillator.start(start);
+oscillator.stop(start + duration + 0.02);
+}
+function playCelebrationSound() {
+if (!soundEnabled) return;
+const notes = [523.25, 659.25, 783.99, 1046.5];
+const note = notes[Math.floor(Math.random() * notes.length)];
+playTone(note, 0.22);
+}
+function playNewYearMelody() {
+if (!soundEnabled) return;
+const melody = [
+523.25,
+659.25,
+783.99,
+1046.5,
+783.99,
+1046.5
+];
+melody.forEach((note, index) => {
+playTone(note, 0.32, index * 0.23);
+});
+}
+function updateSoundButton() {
+soundButton.textContent =
+soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
+soundButton.setAttribute(
+"aria-pressed",
+String(soundEnabled)
+);
+}
+soundButton.addEventListener("click", () => {
+soundEnabled = !soundEnabled;
+if (soundEnabled) {
+initializeAudio();
+playNewYearMelody();
+}
+updateSoundButton();
+});
+// =====================================
+// 5. COUNTDOWN
+// =====================================
+function showScreen(screen) {
+intro.hidden = screen !== "intro";
+countdown.hidden = screen !== "countdown";
+celebration.hidden = screen !== "celebration";
+}
+function startCountdown() {
+clearInterval(countdownTimer);
+stopFireworks();
+initializeAudio();
+showScreen("countdown");
+let number = 5;
+countdownNumber.textContent = number;
+countdownTimer = setInterval(() => {
+number--;
+if (number > 0) {
+countdownNumber.textContent = number;
+playTone(440, 0.1);
+} else {
+clearInterval(countdownTimer);
+countdownTimer = null;
+launchCelebration();
+}
+}, 1000);
+}
+// =====================================
+// 6. SHOW NEW YEAR GREETING
+// =====================================
+function launchCelebration() {
+showScreen("celebration");
+playNewYearMelody();
+startFireworks();
+}
+openButton.addEventListener(
+"click",
+startCountdown
+);
+replayButton.addEventListener(
+"click",
+startCountdown
+);
+// =====================================
+// 7. PAGE VISIBILITY AND CLEANUP
+// =====================================
+document.addEventListener("visibilitychange", () => {
+if (document.hidden) {
+clearInterval(fireworksTimer);
+fireworksTimer = null;
+} else if (celebrating && !reducedMotion.matches) {
+fireworksTimer = setInterval(() => {
+if (!document.hidden) randomFirework();
+}, 650);
+}
+});
+window.addEventListener("pagehide", () => {
+clearInterval(countdownTimer);
+stopFireworks();
+});
+// Initial screen
+showScreen("intro");
+updateSoundButton();
+</script>
+</body>
+</html>
